@@ -155,6 +155,45 @@ final class ManuelleAufteilungTest extends TestCase
     }
 
     /**
+     * Die Scans einer Dokumentenliste bekommen ihre Bilddaten, ohne dass die
+     * Liste umsortiert wird oder ein Dokument angefasst wird.
+     */
+    public function testBilderEinerListeWerdenAnOrtUndStelleAngereichert(): void
+    {
+        $dateien = [
+            ['pfad' => 'a.pdf', 'format' => 'pdf'],
+            ['pfad' => 'b.jpg', 'format' => 'jpg'],
+            ['pfad' => 'c.mp4', 'format' => 'mp4'],
+            ['pfad' => 'd.png', 'format' => 'png'],
+        ];
+        $bekommen = [];
+
+        $neu = SammlungenViewModel::bilderErsetzen($dateien, static function (array $bilder) use (&$bekommen): array {
+            $bekommen = array_column($bilder, 'pfad');
+
+            return array_map(static fn (array $b): array => $b + ['exif' => ['beschreibung' => 'x']], $bilder);
+        });
+
+        self::assertSame(['b.jpg', 'd.png'], $bekommen);
+        self::assertSame(['a.pdf', 'b.jpg', 'c.mp4', 'd.png'], array_column($neu, 'pfad'));
+        self::assertArrayNotHasKey('exif', $neu[0]);
+        self::assertArrayHasKey('exif', $neu[1]);
+        self::assertArrayNotHasKey('exif', $neu[2]);
+        self::assertArrayHasKey('exif', $neu[3]);
+    }
+
+    public function testListeOhneBilderRuftDasAnreichernNichtAuf(): void
+    {
+        $dateien = [['pfad' => 'a.pdf', 'format' => 'pdf']];
+
+        $neu = SammlungenViewModel::bilderErsetzen($dateien, static function (array $b): array {
+            self::fail('Ohne Bilder gibt es nichts anzureichern.');
+        });
+
+        self::assertSame($dateien, $neu);
+    }
+
+    /**
      * Die Kachel blendet sich bei einem Ladefehler aus. Das ist nur dann
      * harmlos, wenn die Ansicht fuer alles, was kein Bild ist, einen eigenen
      * Platz hat.

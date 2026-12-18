@@ -449,6 +449,36 @@ final class SammlungenViewModel
     }
 
     /**
+     * Reicht die Bilder einer gemischten Dateiliste durch $anreichern und
+     * setzt sie an ihre Stelle zurueck; alles andere bleibt, die Reihenfolge
+     * auch.
+     *
+     * @param list<array<string,mixed>> $dateien
+     * @param callable(list<array<string,mixed>>): list<array<string,mixed>> $anreichern
+     * @return list<array<string,mixed>>
+     */
+    public static function bilderErsetzen(array $dateien, callable $anreichern): array
+    {
+        $dateien = array_values($dateien);
+        $stellen = array_keys(array_filter(
+            $dateien,
+            static fn (array $d): bool => in_array($d['format'], self::BILD_FORMATE, true)
+        ));
+
+        if ($stellen === []) {
+            return $dateien;
+        }
+
+        $bilder = array_values($anreichern(array_map(static fn (int $i): array => $dateien[$i], $stellen)));
+
+        foreach ($stellen as $n => $i) {
+            $dateien[$i] = $bilder[$n] ?? $dateien[$i];
+        }
+
+        return $dateien;
+    }
+
+    /**
      * Welche Dateien eines Ordners die Ansicht zeigt und zaehlt.
      *
      * Dokumentenliste und Gemischt zeigen alles. Seit 1.0.8 liess die
@@ -521,7 +551,15 @@ final class SammlungenViewModel
         $aktive['per_seite']     = $perSeite;
 
         if (!$istBild) {
-            $aktive['alle'] = $seiteDateien;
+            // Die Scans der Seite bekommen EXIF und webtrees-Daten wie in jeder
+            // Bildansicht. Die Liste im Browser braucht sie nicht, die App
+            // schon: ihr Bearbeiten-Dialog fuellt Datum und Beschreibung daraus
+            // vor - leer waere eine Einladung, Vorhandenes zu ueberschreiben.
+            $aktive['alle'] = self::bilderErsetzen(
+                $seiteDateien,
+                fn (array $bilder): array => $this->bilderAnreichern($tree, $bilder)
+            );
+
             return $aktive;
         }
 

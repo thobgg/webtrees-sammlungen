@@ -15,6 +15,8 @@ _Sammelstelle fürs nächste Bündel-Release. Einzelne Patch-Hotfixes nur bei Bl
   heißt „Liste, auch für JPG-Scans“, ließ Bilder im Ordner seit 1.0.8 aber weg.
   Jetzt stehen alle Dateien des Ordners in der Liste, Bilder mit kleiner
   Vorschau – wie bei Sammlungen ohne Medienordner seit 1.10.2 (#27).
+  Die App-Schnittstelle liefert für diese Bilder Beschreibung, Datum,
+  Personen und Gesichter mit.
 
 ## [1.10.2] – 2026-12-18
 
