@@ -35,6 +35,9 @@ final class SammlungenViewModel
      */
     public const MAX_PERSONEN_JE_BILD = 25;
 
+    /** Was der Browser als Kachel zeigen kann; alles andere ist eine Datei in der Liste. */
+    public const BILD_FORMATE = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+
     /**
      * Im Dienst der App-Schnittstelle: dann merkt sich das ViewModel nichts
      * beim Nutzer. Die App bestimmt Seitengroesse und Darstellung selbst und
@@ -334,7 +337,7 @@ final class SammlungenViewModel
     }
 
     /**
-     * Laedt Fotos einer manuellen Sammlung (pfad-basiert, ohne Ordner).
+     * Laedt Bilder und uebrige Dateien einer manuellen Sammlung (pfad-basiert, ohne Ordner).
      *
      * @param array<string,mixed> $aktive
      * @param array<string,mixed> $queryParams
@@ -346,20 +349,15 @@ final class SammlungenViewModel
         $perSeite = $this->proSeite($queryParams);
         $seite    = max(1, (int) ($queryParams['seite'] ?? 1));
         $gesamt   = $this->collectionService->anzahlPfadeSammlung($tree, $s->id);
-        $seiten   = max(1, (int) ceil($gesamt / $perSeite));
-        $seite    = min($seite, $seiten);
-        $pfade    = $this->collectionService->pfadeDerSammlung($tree, $s->id, ($seite - 1) * $perSeite, $perSeite);
+        $pfade    = $this->collectionService->pfadeDerSammlung($tree, $s->id, 0, max(1, $gesamt));
+        $teile    = self::manuelleAufteilen($pfade, (string) ($s->ansicht ?? 'foto'), $seite, $perSeite);
 
         $mediaBase = MedienPfad::wurzel($tree);
 
         $bilder = [];
-        foreach ($pfade as $eintrag) {
+        foreach ($teile['bilder'] as $eintrag) {
             $bilder[] = [
-                'pfad'          => $eintrag['pfad'],
-                'datei'         => basename($eintrag['pfad']),
-                'format'        => strtolower(pathinfo($eintrag['pfad'], PATHINFO_EXTENSION)),
-                'm_id'          => $eintrag['m_id'],
-                'titel'         => '',
+                ...$eintrag,
                 'exif'          => $this->exifMitSicht($tree, $mediaBase . $eintrag['pfad']),
                 'personen'        => [],
                 'personen_gesamt' => 0,
@@ -371,13 +369,66 @@ final class SammlungenViewModel
         return [
             ...$aktive,
             'bilder'        => $bilder,
+            'weitere'       => $teile['weitere'],
             'istBild'       => true,
             'istRaster'     => false,
             'istGemischt'   => false,
-            'anzahl'        => $gesamt,
-            'seite'         => $seite,
-            'seiten_gesamt' => $seiten,
+            'anzahl'        => $teile['anzahl'],
+            'datei_anzahl'  => $gesamt,
+            'seite'         => $teile['seite'],
+            'seiten_gesamt' => $teile['seiten'],
             'per_seite'     => $perSeite,
+        ];
+    }
+
+    /**
+     * Teilt die Dateien einer manuellen Sammlung nach dem eingestellten
+     * Anzeigetyp auf - wie es die Ordner-Sammlung tut.
+     *
+     * Bis 1.10.0 galt jede Datei als Bild. Eine .md oder .pdf wurde als <img>
+     * ausgegeben, lud nicht und verschwand ohne Hinweis; gezaehlt wurde sie
+     * trotzdem als "Foto" (Issue #26).
+     *
+     *  - dokument:  nur Nicht-Bilder, seitenweise
+     *  - gemischt:  alles seitenweise, Bilder im Raster, der Rest als Liste
+     *  - sonst:     Bilder seitenweise, der Rest vollstaendig als Liste darunter
+     *
+     * @param list<array{pfad:string,m_id:?string}> $pfade
+     * @return array{anzahl:int,seite:int,seiten:int,bilder:list<array<string,mixed>>,weitere:list<array<string,mixed>>}
+     */
+    public static function manuelleAufteilen(array $pfade, string $ansicht, int $seite, int $perSeite): array
+    {
+        $dateien = array_map(static fn (array $e): array => [
+            'pfad'   => $e['pfad'],
+            'datei'  => basename($e['pfad']),
+            'format' => strtolower(pathinfo($e['pfad'], PATHINFO_EXTENSION)),
+            'm_id'   => $e['m_id'],
+            'titel'  => '',
+        ], $pfade);
+
+        $istBild = static fn (array $d): bool => in_array($d['format'], self::BILD_FORMATE, true);
+        $bilder  = array_values(array_filter($dateien, $istBild));
+        $andere  = array_values(array_filter($dateien, static fn (array $d): bool => !$istBild($d)));
+
+        $anzeige = match ($ansicht) {
+            'dokument' => $andere,
+            'gemischt' => $dateien,
+            default    => $bilder,
+        };
+
+        $perSeite = max(1, $perSeite);
+        $seiten   = max(1, (int) ceil(count($anzeige) / $perSeite));
+        $seite    = min(max(1, $seite), $seiten);
+        $aufSeite = array_slice($anzeige, ($seite - 1) * $perSeite, $perSeite);
+
+        return [
+            'anzahl'  => count($anzeige),
+            'seite'   => $seite,
+            'seiten'  => $seiten,
+            'bilder'  => array_values(array_filter($aufSeite, $istBild)),
+            'weitere' => in_array($ansicht, ['dokument', 'gemischt'], true)
+                ? array_values(array_filter($aufSeite, static fn (array $d): bool => !$istBild($d)))
+                : $andere,
         ];
     }
 

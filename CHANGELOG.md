@@ -9,6 +9,17 @@ und das Projekt nutzt [Semantic Versioning](https://semver.org/lang/de/).
 
 _Sammelstelle fürs nächste Bündel-Release. Einzelne Patch-Hotfixes nur bei Blockern (500er/Datenfehler)._
 
+### Behoben
+
+- **Dokumente in Sammlungen ohne Medienordner waren unsichtbar** (#26). Eine
+  von Hand gepflegte Sammlung behandelte jede Datei als Bild: `.md`, `.pdf`
+  oder `.txt` erschienen nicht, darunter stand trotzdem „12 Fotos“. Der
+  eingestellte Anzeigetyp gilt jetzt auch hier – Dokumentenliste, Gemischt
+  oder Bilder mit den übrigen Dateien als Liste darunter. Die App-Schnittstelle
+  liefert dieselbe Aufteilung.
+- `.md` und `.txt` öffnen sich im Browser als Text (UTF-8), statt als Download
+  zu kommen.
+
 ## [1.10.0] – 2026-10-11
 
 **Gesichter auf Gruppenbildern – wer ist wer.** In den Apps wtWin und wtTux

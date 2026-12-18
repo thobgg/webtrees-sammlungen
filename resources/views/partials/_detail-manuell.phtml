@@ -4,7 +4,7 @@
  * Partial: Detailansicht manuelle oder automatische Sammlung
  *
  * Erwartet aus Parent-Scope:
- *   $aktive (mit typ, sammlung, ggf. bilder/anzahl/seite/seiten_gesamt)
+ *   $aktive (mit typ, sammlung, ggf. bilder/weitere/anzahl/seite/seiten_gesamt)
  *   $tree, $treeName, $istAdmin
  */
 
@@ -75,7 +75,13 @@ use Fisharebest\Webtrees\I18N;
                 </p>
             <?php endif ?>
 
-        <?php elseif ($istManuell && !empty($aktive['bilder'])) : ?>
+        <?php elseif ($istManuell && (!empty($aktive['bilder']) || !empty($aktive['weitere']))) : ?>
+            <?php
+            // Dokumentenliste und Gemischt blaettern Bilder und Dateien gemeinsam;
+            // sonst stehen die uebrigen Dateien vollstaendig unter der Galerie.
+            $seitenweise = in_array($sammlung->ansicht ?? 'foto', ['dokument', 'gemischt'], true);
+            ?>
+            <?php if (!empty($aktive['bilder'])) : ?>
             <!-- Manuelle Fotogalerie (pfad-basiert) – gleichförmiges Raster -->
             <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-4 row-cols-xl-5 g-2" id="archiv-galerie">
                 <?php foreach ($aktive['bilder'] as $idx => $bild) : ?>
@@ -100,18 +106,30 @@ use Fisharebest\Webtrees\I18N;
                     </div>
                 <?php endforeach ?>
             </div>
+            <?php endif ?>
+            <?php if ($seitenweise) : ?>
+                <?php include __DIR__ . '/_weitere-medien.phtml'; ?>
+            <?php endif ?>
             <?php
             $seiteUrl = fn (int $s): string => route('sammlungen.sammlungen', ['tree' => $treeName, 'kategorie' => $sammlung->slug, 'seite' => $s]);
             ?>
             <p class="text-muted small mt-3 mb-2">
-                <?= I18N::plural('%s photo', '%s photos', $aktive['anzahl'], I18N::number($aktive['anzahl'])) ?>
+                <?= $seitenweise
+                    ? I18N::plural('%s file', '%s files', $aktive['anzahl'], I18N::number($aktive['anzahl']))
+                    : I18N::plural('%s photo', '%s photos', $aktive['anzahl'], I18N::number($aktive['anzahl'])) ?>
                 <?php if (($aktive['seiten_gesamt'] ?? 1) > 1) : ?>
                     · <?= I18N::translate('Page %s of %s', $aktive['seite'], $aktive['seiten_gesamt']) ?>
                 <?php endif ?>
             </p>
             <?php include __DIR__ . '/_seitennavigation.phtml'; ?>
 
-            <?php include __DIR__ . '/_lightbox.phtml'; ?>
+            <?php if (!$seitenweise) : ?>
+                <?php include __DIR__ . '/_weitere-medien.phtml'; ?>
+            <?php endif ?>
+
+            <?php if (!empty($aktive['bilder'])) : ?>
+                <?php include __DIR__ . '/_lightbox.phtml'; ?>
+            <?php endif ?>
 
         <?php elseif ($istManuell) : ?>
             <div class="alert alert-info">

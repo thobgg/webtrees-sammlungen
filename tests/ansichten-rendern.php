@@ -203,9 +203,12 @@ namespace {
     }
 
     // Manuelle Galerie
-    foreach ([1, 3] as $seiten) {
+    // Mit und ohne Bilder: eine Dokumentenliste ohne Medienordner hat gar
+    // keine Kachel, und genau die blieb bis 1.10.0 leer (Issue #26).
+    foreach ([[1, [$bild]], [3, [$bild]], [1, []]] as [$seiten, $manuelleBilder]) {
         $aktive = ['typ' => 'manuell', 'sammlung' => $sammlung, 'anzahl' => 5,
-                   'seite' => 1, 'seiten_gesamt' => $seiten, 'bilder' => [$bild]];
+                   'seite' => 1, 'seiten_gesamt' => $seiten, 'bilder' => $manuelleBilder,
+                   'weitere' => [$dok]];
         ob_start();
         try {
             include $modul . '/resources/views/partials/_detail-manuell.phtml';

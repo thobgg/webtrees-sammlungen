@@ -50,7 +50,8 @@ final class MediaDateiServe implements RequestHandlerInterface
         'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         'xls'  => 'application/vnd.ms-excel',
         'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'txt'  => 'text/plain',
+        'txt'  => 'text/plain; charset=utf-8',
+        'md'   => 'text/plain; charset=utf-8',
     ];
 
     /** Kleiner als das ist keine Vorschau, groesser lohnt die Umrechnung nicht. */

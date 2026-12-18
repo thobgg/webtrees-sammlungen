@@ -414,6 +414,18 @@ final class ApiViewModel
         }
         unset($bild);
 
+        // Wie bei der Ordner-Sammlung: Dokumentenliste und Gemischt fuehren
+        // die uebrigen Dateien als Eintraege der Seite, eine Bildersammlung
+        // als Liste unter den Bildern.
+        $slugs     = $this->slugsJeId($tree);
+        $eintraege = $this->pfadEintraege($tree, $bilder, $slugs);
+        $weitere   = $this->pfadEintraege($tree, $aktive['weitere'] ?? [], $slugs);
+
+        if (in_array($s->ansicht, ['dokument', 'gemischt'], true)) {
+            $eintraege = [...$eintraege, ...$weitere];
+            $weitere   = [];
+        }
+
         return $this->kopf($tree) + [
             'slug'         => $s->slug,
             'art'          => 'thematisch',
@@ -424,12 +436,12 @@ final class ApiViewModel
             'ansicht'      => $s->ansicht,
             'ordner'       => null,
             'anzahl'       => (int) $aktive['anzahl'],
-            'dateien'      => (int) $aktive['anzahl'],
+            'dateien'      => (int) ($aktive['datei_anzahl'] ?? $aktive['anzahl']),
             'seite'        => (int) $aktive['seite'],
             'seiten'       => (int) $aktive['seiten_gesamt'],
             'proSeite'     => (int) $aktive['per_seite'],
-            'eintraege'    => $this->pfadEintraege($tree, $bilder, $this->slugsJeId($tree)),
-            'weitere'      => [],
+            'eintraege'    => $eintraege,
+            'weitere'      => $weitere,
         ];
     }
 
