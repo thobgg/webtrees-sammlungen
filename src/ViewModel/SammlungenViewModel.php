@@ -449,6 +449,30 @@ final class SammlungenViewModel
     }
 
     /**
+     * Welche Dateien eines Ordners die Ansicht zeigt und zaehlt.
+     *
+     * Dokumentenliste und Gemischt zeigen alles. Seit 1.0.8 liess die
+     * Dokumentenliste Bilder weg, obwohl der Anzeigetyp "Liste, auch fuer
+     * JPG-Scans" heisst (Issue #27) - ein Ordner mit gescannten Urkunden
+     * blieb leer. Foto und Raster zaehlen nur Bilder; Video, Audio und
+     * Dokumente stehen dort als Liste darunter.
+     *
+     * @param list<array<string,mixed>> $alleDateien
+     * @return list<array<string,mixed>>
+     */
+    public static function ordnerAnzeige(array $alleDateien, string $ansicht): array
+    {
+        if (in_array($ansicht, ['dokument', 'gemischt'], true)) {
+            return array_values($alleDateien);
+        }
+
+        return array_values(array_filter(
+            $alleDateien,
+            static fn (array $d): bool => in_array($d['format'], self::BILD_FORMATE, true)
+        ));
+    }
+
+    /**
      * Laedt Galerie/Liste einer ordner-basierten Sammlung inkl. EXIF + webtrees-Daten.
      *
      * @param array<string,mixed> $aktive
@@ -480,13 +504,7 @@ final class SammlungenViewModel
 
         // Nur die in dieser Ansicht tatsaechlich darstellbaren Dateien zaehlen/paginieren,
         // damit der Zaehler ehrlich ist (sonst werden z. B. Video/Audio als "Fotos" mitgezaehlt).
-        if ($ansicht === 'dokument') {
-            $anzeige = array_values(array_filter($alleDateien, static fn ($d) => !in_array($d['format'], $bildFormate, true)));
-        } elseif ($istGemischt) {
-            $anzeige = $alleDateien;
-        } else { // foto, raster
-            $anzeige = array_values(array_filter($alleDateien, static fn ($d) => in_array($d['format'], $bildFormate, true)));
-        }
+        $anzeige = self::ordnerAnzeige($alleDateien, $ansicht);
 
         $gesamtAnzahl = count($anzeige);
         $seitenGesamt = max(1, (int) ceil($gesamtAnzahl / $perSeite));

@@ -137,6 +137,24 @@ final class ManuelleAufteilungTest extends TestCase
     }
 
     /**
+     * Dieselbe Zusage gilt fuer Ordner-Sammlungen: die Dokumentenliste ist
+     * eine Liste aller Dateien, auch der Scans (Issue #27, Nebenbemerkung).
+     */
+    public function testOrdnerDokumentenlisteZeigtAuchBilder(): void
+    {
+        $dateien = [
+            ['pfad' => 'kb/taufe.jpg', 'format' => 'jpg'],
+            ['pfad' => 'kb/urkunde.pdf', 'format' => 'pdf'],
+            ['pfad' => 'kb/film.mp4', 'format' => 'mp4'],
+        ];
+
+        self::assertCount(3, SammlungenViewModel::ordnerAnzeige($dateien, 'dokument'));
+        self::assertCount(3, SammlungenViewModel::ordnerAnzeige($dateien, 'gemischt'));
+        self::assertSame(['kb/taufe.jpg'], array_column(SammlungenViewModel::ordnerAnzeige($dateien, 'foto'), 'pfad'));
+        self::assertSame(['kb/taufe.jpg'], array_column(SammlungenViewModel::ordnerAnzeige($dateien, 'raster'), 'pfad'));
+    }
+
+    /**
      * Die Kachel blendet sich bei einem Ladefehler aus. Das ist nur dann
      * harmlos, wenn die Ansicht fuer alles, was kein Bild ist, einen eigenen
      * Platz hat.

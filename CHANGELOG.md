@@ -9,6 +9,13 @@ und das Projekt nutzt [Semantic Versioning](https://semver.org/lang/de/).
 
 _Sammelstelle fürs nächste Bündel-Release. Einzelne Patch-Hotfixes nur bei Blockern (500er/Datenfehler)._
 
+### Geändert
+
+- **Dokumentenliste einer Ordner-Sammlung zeigt auch Bilder.** Der Anzeigetyp
+  heißt „Liste, auch für JPG-Scans“, ließ Bilder im Ordner seit 1.0.8 aber weg.
+  Jetzt stehen alle Dateien des Ordners in der Liste, Bilder mit kleiner
+  Vorschau – wie bei Sammlungen ohne Medienordner seit 1.10.2 (#27).
+
 ## [1.10.2] – 2026-12-18
 
 ### Behoben

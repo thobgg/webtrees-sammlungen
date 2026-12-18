@@ -291,6 +291,10 @@ use Fisharebest\Webtrees\I18N;
                     $farbe  = $formatFarben[$medium['format']] ?? '#6c757d';
                     $titel  = $medium['titel'] !== '' ? $medium['titel'] : $medium['datei'];
                     $isPdf  = $medium['format'] === 'pdf';
+                    // Scans stehen als Zeile in der Liste, mit kleiner Vorschau statt Datei-Symbol.
+                    $vorschau = in_array($medium['format'], ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)
+                        ? route('sammlungen.media-datei', ['tree' => $treeName, 'pfad' => $medium['pfad'], 'w' => 120])
+                        : null;
                     $href   = $medium['m_id'] !== null
                         ? route(\Fisharebest\Webtrees\Http\RequestHandlers\MediaPage::class, ['tree' => $tree->name(), 'xref' => $medium['m_id']])
                         : route('sammlungen.media-datei', ['tree' => $treeName, 'pfad' => $medium['pfad']]);
@@ -298,7 +302,10 @@ use Fisharebest\Webtrees\I18N;
                     <a href="<?= e($href) ?>"
                        target="<?= $medium['m_id'] === null ? '_blank' : '_self' ?>"
                        class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-2">
-                        <?php if ($isPdf) : ?>
+                        <?php if ($vorschau !== null) : ?>
+                            <img src="<?= e($vorschau) ?>" alt="" loading="lazy" class="flex-shrink-0 rounded"
+                                 style="width:2rem;height:2rem;object-fit:cover">
+                        <?php elseif ($isPdf) : ?>
                             <span class="flex-shrink-0 d-inline-flex align-items-center justify-content-center fw-bold text-white rounded"
                                   style="width:2rem;height:2rem;background:#CC0000;font-size:0.6rem;letter-spacing:0.05em">PDF</span>
                         <?php else : ?>

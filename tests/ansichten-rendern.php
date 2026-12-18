@@ -184,7 +184,7 @@ namespace {
             $aktive = array_merge([
                 'typ' => 'ordner', 'sammlung' => $sammlung, 'anzahl' => 24, 'datei_anzahl' => 24,
                 'seite' => 1, 'seiten_gesamt' => $seiten, 'per_seite' => 10,
-                'bilder' => [$bild], 'weitere' => [$dok], 'dokumente' => [$dok], 'alle' => [$dok],
+                'bilder' => [$bild], 'weitere' => [$dok], 'dokumente' => [$dok], 'alle' => [$dok, ['pfad' => 'a/scan.jpg', 'datei' => 'scan.jpg', 'format' => 'jpg', 'm_id' => null, 'titel' => '']],
                 'karten' => $karten,
             ], $flags);
 
