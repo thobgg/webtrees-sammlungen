@@ -9,6 +9,8 @@ und das Projekt nutzt [Semantic Versioning](https://semver.org/lang/de/).
 
 _Sammelstelle fürs nächste Bündel-Release. Einzelne Patch-Hotfixes nur bei Blockern (500er/Datenfehler)._
 
+## [1.10.1] – 2026-12-18
+
 ### Behoben
 
 - **Dokumente in Sammlungen ohne Medienordner waren unsichtbar** (#26). Eine
