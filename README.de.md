@@ -102,10 +102,7 @@ Den größten verbliebenen Rand hat nicht das Modul, sondern der Browser: die
 Adressleiste lässt sich aus einer Webseite heraus nicht ausblenden, nur über die
 Vollbild-API – und die quittiert jedes Betreten mit einem Hinweis, den kein
 Skript abschalten kann. Gemessen kosten die Browserleisten quer rund 86 von 384
-Pixeln Höhe. Eine installierte Hülle hat das Problem nicht;
-[wtAnd-wrapper](https://github.com/thobgg/wtAnd-wrapper) (vom selben Autor, GPL) ist
-so eine: ein WebView um die eigene Instanz, Status- und Navigationsleiste
-dauerhaft ausgeblendet, ein Wischen vom Rand holt sie zurück. Nötig ist das
+Pixeln Höhe. Eine installierte Hülle hat das Problem nicht, nötig ist sie aber
 nicht – das Modul funktioniert im Browser vollständig.
 
 ### Geschwindigkeit
