@@ -33,13 +33,58 @@ final class ManuelleAufteilungTest extends TestCase
         return array_column($dateien, 'datei');
     }
 
-    public function testDokumentenlisteZeigtNurDieDokumente(): void
+    /**
+     * Issue #27: Der Anzeigetyp heisst "Liste, auch fuer JPG-Scans". 1.10.1
+     * liess die Bilder weg - Sammlungen aus Scans waren leer.
+     */
+    public function testDokumentenlisteZeigtAllesAlsListeAuchBilder(): void
     {
         $t = SammlungenViewModel::manuelleAufteilen(self::pfade(), 'dokument', 1, 50);
 
         self::assertSame([], $t['bilder']);
-        self::assertSame(['notiz.md', 'urkunde.pdf', 'zettel.txt'], self::namen($t['weitere']));
-        self::assertSame(3, $t['anzahl']);
+        self::assertSame(
+            ['bild1.jpg', 'bild2.PNG', 'notiz.md', 'urkunde.pdf', 'zettel.txt'],
+            self::namen($t['weitere'])
+        );
+        self::assertSame(5, $t['anzahl']);
+    }
+
+    public function testDokumentenlisteNurAusScansIstNichtLeer(): void
+    {
+        $scans = [['pfad' => 'kb/taufe.jpg', 'm_id' => null], ['pfad' => 'kb/heirat.jpeg', 'm_id' => 'M7']];
+        $t     = SammlungenViewModel::manuelleAufteilen($scans, 'dokument', 1, 50);
+
+        self::assertSame(2, $t['anzahl']);
+        self::assertSame(['taufe.jpg', 'heirat.jpeg'], self::namen($t['weitere']));
+    }
+
+    /**
+     * Keine Ansicht darf eine Datei verschlucken: was aufgenommen ist, steht
+     * ueber alle Seiten gesehen genau einmal in Bildern oder Liste.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('ansichten')]
+    public function testKeineAnsichtVerliertEineDatei(string $ansicht): void
+    {
+        $gesehen = [];
+        $seite   = 1;
+
+        do {
+            $t       = SammlungenViewModel::manuelleAufteilen(self::pfade(), $ansicht, $seite, 2);
+            $gesehen = [...$gesehen, ...self::namen($t['bilder']), ...self::namen($t['weitere'])];
+        } while (++$seite <= $t['seiten']);
+
+        $gesehen = array_values(array_unique($gesehen));
+        sort($gesehen);
+        $alle = array_map('basename', array_column(self::pfade(), 'pfad'));
+        sort($alle);
+
+        self::assertSame($alle, $gesehen);
+    }
+
+    /** @return list<array{string}> */
+    public static function ansichten(): array
+    {
+        return [['foto'], ['raster'], ['gemischt'], ['dokument'], ['postkarte'], ['unbekannt']];
     }
 
     public function testFotoSammlungVerliertIhreDokumenteNicht(): void
@@ -77,7 +122,7 @@ final class ManuelleAufteilungTest extends TestCase
     {
         $t = SammlungenViewModel::manuelleAufteilen(self::pfade(), 'dokument', 9, 2);
 
-        self::assertSame(2, $t['seite']);
+        self::assertSame(3, $t['seite']);
         self::assertSame(['zettel.txt'], self::namen($t['weitere']));
     }
 
@@ -87,7 +132,7 @@ final class ManuelleAufteilungTest extends TestCase
 
         self::assertSame(
             ['pfad' => 'a/urkunde.pdf', 'datei' => 'urkunde.pdf', 'format' => 'pdf', 'm_id' => 'M2', 'titel' => ''],
-            $t['weitere'][1]
+            $t['weitere'][3]
         );
     }
 

@@ -80,6 +80,7 @@ use Fisharebest\Webtrees\I18N;
             // Dokumentenliste und Gemischt blaettern Bilder und Dateien gemeinsam;
             // sonst stehen die uebrigen Dateien vollstaendig unter der Galerie.
             $seitenweise = in_array($sammlung->ansicht ?? 'foto', ['dokument', 'gemischt'], true);
+            $weitereOhneTitel = ($sammlung->ansicht ?? 'foto') === 'dokument';
             ?>
             <?php if (!empty($aktive['bilder'])) : ?>
             <!-- Manuelle Fotogalerie (pfad-basiert) – gleichförmiges Raster -->

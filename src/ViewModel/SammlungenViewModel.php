@@ -366,10 +366,22 @@ final class SammlungenViewModel
             ];
         }
 
+        // In der Dokumentenliste stehen auch Scans. Ihre Bilddaten gehen an
+        // die App wie bisher, deshalb bekommen sie hier ihr EXIF.
+        $weitere = $teile['weitere'];
+        if (($s->ansicht ?? 'foto') === 'dokument') {
+            foreach ($weitere as &$datei) {
+                if (in_array($datei['format'], self::BILD_FORMATE, true)) {
+                    $datei['exif'] = $this->exifMitSicht($tree, $mediaBase . $datei['pfad']);
+                }
+            }
+            unset($datei);
+        }
+
         return [
             ...$aktive,
             'bilder'        => $bilder,
-            'weitere'       => $teile['weitere'],
+            'weitere'       => $weitere,
             'istBild'       => true,
             'istRaster'     => false,
             'istGemischt'   => false,
@@ -389,7 +401,10 @@ final class SammlungenViewModel
      * ausgegeben, lud nicht und verschwand ohne Hinweis; gezaehlt wurde sie
      * trotzdem als "Foto" (Issue #26).
      *
-     *  - dokument:  nur Nicht-Bilder, seitenweise
+     *  - dokument:  alles seitenweise als Liste, auch die Bilder - der
+     *               Anzeigetyp heisst "Liste, auch fuer JPG-Scans". 1.10.1
+     *               liess die Bilder hier weg; Sammlungen aus Scans waren
+     *               damit leer (Issue #27).
      *  - gemischt:  alles seitenweise, Bilder im Raster, der Rest als Liste
      *  - sonst:     Bilder seitenweise, der Rest vollstaendig als Liste darunter
      *
@@ -411,9 +426,8 @@ final class SammlungenViewModel
         $andere  = array_values(array_filter($dateien, static fn (array $d): bool => !$istBild($d)));
 
         $anzeige = match ($ansicht) {
-            'dokument' => $andere,
-            'gemischt' => $dateien,
-            default    => $bilder,
+            'dokument', 'gemischt' => $dateien,
+            default                => $bilder,
         };
 
         $perSeite = max(1, $perSeite);
@@ -425,10 +439,12 @@ final class SammlungenViewModel
             'anzahl'  => count($anzeige),
             'seite'   => $seite,
             'seiten'  => $seiten,
-            'bilder'  => array_values(array_filter($aufSeite, $istBild)),
-            'weitere' => in_array($ansicht, ['dokument', 'gemischt'], true)
-                ? array_values(array_filter($aufSeite, static fn (array $d): bool => !$istBild($d)))
-                : $andere,
+            'bilder'  => $ansicht === 'dokument' ? [] : array_values(array_filter($aufSeite, $istBild)),
+            'weitere' => match ($ansicht) {
+                'dokument' => $aufSeite,
+                'gemischt' => array_values(array_filter($aufSeite, static fn (array $d): bool => !$istBild($d))),
+                default    => $andere,
+            },
         ];
     }
 

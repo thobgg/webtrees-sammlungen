@@ -9,6 +9,16 @@ und das Projekt nutzt [Semantic Versioning](https://semver.org/lang/de/).
 
 _Sammelstelle fürs nächste Bündel-Release. Einzelne Patch-Hotfixes nur bei Blockern (500er/Datenfehler)._
 
+## [1.10.2] – 2026-12-18
+
+### Behoben
+
+- **Dokumentenliste ohne Medienordner zeigte keine Bilder mehr** (#27, Fehler
+  aus 1.10.1). Sammlungen aus JPG-Scans erschienen als leer, neben PDFs fielen
+  die Scans weg. Die Dokumentenliste führt jetzt alle Dateien der Sammlung als
+  Liste, Bilder mit kleiner Vorschau – so wie der Anzeigetyp es verspricht
+  („Liste, auch für JPG-Scans“).
+
 ## [1.10.1] – 2026-12-18
 
 ### Behoben

@@ -208,7 +208,7 @@ namespace {
     foreach ([[1, [$bild]], [3, [$bild]], [1, []]] as [$seiten, $manuelleBilder]) {
         $aktive = ['typ' => 'manuell', 'sammlung' => $sammlung, 'anzahl' => 5,
                    'seite' => 1, 'seiten_gesamt' => $seiten, 'bilder' => $manuelleBilder,
-                   'weitere' => [$dok]];
+                   'weitere' => [$dok, ['pfad' => 'a/scan.jpg', 'datei' => 'scan.jpg', 'format' => 'jpg', 'm_id' => null, 'titel' => '']]];
         ob_start();
         try {
             include $modul . '/resources/views/partials/_detail-manuell.phtml';
