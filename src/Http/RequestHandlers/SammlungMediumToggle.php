@@ -48,7 +48,7 @@ final class SammlungMediumToggle implements RequestHandlerInterface
 
         // Nur manuelle Sammlungen (kein Top-Level-Ordner) erlaubt
         $sammlung = $this->collectionService->findeNachId($collectionId);
-        if ($sammlung === null) {
+        if ($sammlung === null || (int) $sammlung->gedcom_id !== $tree->id()) {
             return $this->json(['ok' => false, 'fehler' => 'Sammlung nicht gefunden.'], 400);
         }
 

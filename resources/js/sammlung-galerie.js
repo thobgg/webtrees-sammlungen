@@ -727,11 +727,14 @@ document.addEventListener('DOMContentLoaded', function () {
             const d = items[current].dataset;
             const info = JSON.parse(d.info || '{}');
             const mId = info.media ? new URL(info.media).searchParams.get('xref') : null;
-            if (!mId) return;
+            // Die Zuordnung haengt am Pfad der Datei; ohne ihn lehnt der Server ab.
+            const pfad = pfadAusUrl(d.full);
+            if (!mId || !pfad) return;
 
             const body = new FormData();
             body.append('_csrf', csrf);
             body.append('collection_id', cid);
+            body.append('pfad', pfad);
             body.append('m_id', mId);
             body.append('aktion', aktion);
 

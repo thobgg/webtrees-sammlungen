@@ -18,6 +18,14 @@ _Sammelstelle fürs nächste Bündel-Release. Einzelne Patch-Hotfixes nur bei Bl
   Die App-Schnittstelle liefert für diese Bilder Beschreibung, Datum,
   Personen und Gesichter mit.
 
+### Behoben
+
+- **„Zu Sammlung“ in der Lightbox wirkte nicht.** Der Knopf schickte den Pfad
+  der Datei nicht mit, der Server lehnte ab und die Anzeige blieb unverändert.
+- **Zuordnen prüft den Stammbaum der Sammlung.** Über die Galerie ließ sich
+  eine Sammlung eines anderen Stammbaums ansprechen, wenn man deren Nummer
+  kannte.
+
 ## [1.10.2] – 2026-12-18
 
 ### Behoben
